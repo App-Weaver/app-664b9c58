@@ -6,7 +6,7 @@ import { OFFLINE_MS, loadRoom, mutateRoom, prepareShoe } from "@/lib/rooms";
 export const maxDuration = 30;
 
 const HOLD_MS = 8000;
-const STEP_MS = 200;
+const STEP_MS = 80;
 
 type Context = { params: Promise<{ code: string }> };
 
