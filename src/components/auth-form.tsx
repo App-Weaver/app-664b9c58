@@ -25,7 +25,7 @@ export function AuthForm({ configured, initialMode = "sign-in", redirectTo = "/"
 
   if (!configured) {
     return (
-      <p role="status" className="max-w-sm text-center text-sm text-slate-600">
+      <p role="status" className="max-w-sm p-5 text-center text-sm text-slate-600">
         Sign-in isn&apos;t set up yet. Set NEON_AUTH_BASE_URL and NEON_AUTH_COOKIE_SECRET to enable it.
       </p>
     );
@@ -82,7 +82,7 @@ export function AuthForm({ configured, initialMode = "sign-in", redirectTo = "/"
   }
 
   return (
-    <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div className="w-full max-w-sm rounded-2xl bg-white p-6">
       <h1 className="mb-4 text-lg font-semibold">{mode === "sign-in" ? "Sign in" : "Create an account"}</h1>
       <button
         type="button"

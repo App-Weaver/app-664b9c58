@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getNeonAuth } from "@/lib/auth/server";
 
-const protectedPrefixes: string[] = [];
+const protectedPrefixes: string[] = ["/account"];
 
 function isProtectedPath(pathname: string) {
   return protectedPrefixes.some(
@@ -22,7 +22,7 @@ function isAllowedHubOrigin(origin: string | null): origin is string {
 function applyHubCorsHeaders(headers: Headers, origin: string) {
   headers.set("Access-Control-Allow-Origin", origin);
   headers.set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
-  headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Player-Token");
   headers.append("Vary", "Origin");
 }
 

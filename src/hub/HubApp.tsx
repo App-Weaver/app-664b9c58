@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Home from "@/app/page";
+import { BlackjackApp } from "@/components/bj/app";
+import { evAccuracy, type ShoeResult } from "@/lib/bj/session";
 import {
   createHubBridge,
   isEmbeddedInHub,
@@ -33,8 +34,22 @@ export function HubApp() {
       setHubSession(session);
     });
 
+    const onDaily = (event: Event) => {
+      const { result, dateKey } = (event as CustomEvent<{ result: ShoeResult; dateKey: string }>).detail;
+      const accuracy = evAccuracy(result) ?? 0;
+      void bridge.reportProgress({
+        date: dateKey,
+        status: "solved",
+        summaryNote: `${accuracy.toFixed(1)}% EV accuracy, ${result.net} units`,
+        metrics: { score: Math.round(accuracy * 10), moves: result.hands },
+        updatedAt: new Date(result.at).toISOString(),
+      });
+    };
+    window.addEventListener("bj:daily", onDaily);
+
     return () => {
       active = false;
+      window.removeEventListener("bj:daily", onDaily);
       bridge.destroy();
       bridgeRef.current = null;
     };
@@ -52,7 +67,7 @@ export function HubApp() {
     <HubNavigationProvider value={navigate}>
       {pathname === "/auth" ? (
         <main className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
-          <p className="text-sm text-slate-500">
+          <p className="text-sm">
             {hubSession
               ? `Signed in via Game Hub as ${hubSession.user.name || hubSession.user.email}. Manage your account from the Game Hub lobby.`
               : "Sign in from the Game Hub lobby to sync your progress across devices."}
@@ -77,7 +92,7 @@ export function HubApp() {
           </div>
         </main>
       ) : (
-        <Home />
+        <BlackjackApp key={hubSession?.user.id ?? "guest"} />
       )}
     </HubNavigationProvider>
   );
