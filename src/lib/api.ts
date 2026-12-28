@@ -60,7 +60,9 @@ export function guestId(req: Request): string | null {
 export type Player = { id: string; guest: string | null; session: VerifiedSession | null; ids: string[] };
 
 export async function getPlayer(req: Request): Promise<Player> {
-  const session = await getServerSession();
+  // Guests send neither, so skip the round trip to the auth service.
+  const mayHaveSession = req.headers.has("authorization") || /neon-?auth/i.test(req.headers.get("cookie") ?? "");
+  const session = mayHaveSession ? await getServerSession() : null;
   const guest = guestId(req);
   if (session) return { id: `u:${session.user.id}`, guest, session, ids: getSessionUserIds(session).map((id) => `u:${id}`) };
   if (!guest) throw new ApiError(400, "This device has no player ID. Reload and try again.");

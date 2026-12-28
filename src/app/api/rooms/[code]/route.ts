@@ -91,11 +91,12 @@ export async function POST(req: Request, ctx: Context) {
     const sql = await requireDb();
     const action = (await readJson(req, 5000)) as unknown as RoomAction;
     const now = Date.now();
-    if (action.type !== "leave") await touch(sql, code, player.id, now);
+    const touched = action.type === "leave" ? null : touch(sql, code, player.id, now).catch(() => null);
     const { room, version } = await mutateRoom(sql, code, async (r) => {
       const fresh: NewShoe | null = action.type === "start" ? await prepareShoe(r.settings.rules) : null;
       applyRoomAction(r, player.id, action, Date.now(), fresh ? () => fresh : undefined);
     });
+    await touched;
     if (!room.members.some((m) => m.pid === player.id)) return { left: true };
     return viewRoom(room, player.id, Date.now(), version);
   });
